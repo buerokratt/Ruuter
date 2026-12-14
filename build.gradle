@@ -1,13 +1,13 @@
 plugins {
-    id 'org.springframework.boot' version '4.1.0'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
-    id "org.sonarqube" version "7.3.1.8318"
+    id "org.sonarqube" version "7.6.0.18749"
     id 'jacoco'
 }
 
 jacoco {
-    toolVersion = "0.8.14"
+    toolVersion = "0.8.16"
 }
 
 group = 'ee.buerokratt'
@@ -29,21 +29,18 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
 
-    implementation platform('io.opentelemetry:opentelemetry-bom:1.49.0')
     implementation 'io.opentelemetry:opentelemetry-api'
     implementation 'io.opentelemetry:opentelemetry-sdk'
     implementation 'io.opentelemetry:opentelemetry-context'
     implementation 'io.opentelemetry:opentelemetry-exporter-logging'
 
     implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
-    implementation 'org.graalvm.polyglot:js:25.0.3'
-    implementation 'org.graalvm.js:js-scriptengine:25.0.3'
+    implementation 'org.graalvm.polyglot:js:25.0.5.1'
+    implementation 'org.graalvm.js:js-scriptengine:25.0.5.1'
     implementation 'org.ini4j:ini4j:0.5.4'
 
-    implementation 'io.swagger.core.v3:swagger-annotations:2.2.52' // For annotations approach
-    implementation 'io.swagger.core.v3:swagger-core:2.2.52' // For programmatic approach
-
-    implementation 'commons-codec:commons-codec:1.18.0'
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.56' // For annotations approach
+    implementation 'io.swagger.core.v3:swagger-core:2.2.56' // For programmatic approach
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
@@ -54,10 +51,13 @@ dependencies {
     testImplementation 'org.mockito:mockito-core'
     testImplementation 'org.mockito:mockito-junit-jupiter'
     testImplementation 'org.wiremock:wiremock-jetty12:3.13.2'
+    // WireMock's jetty-ee10-* modules aren't in Boot's BOM; keep them on the same Jetty version Boot
+    // manages for jetty-server etc., so the WireMock test server never runs on mixed Jetty versions.
     constraints {
-        testImplementation('org.eclipse.jetty.ee10:jetty-ee10-servlet:12.1.10')
-        testImplementation('org.eclipse.jetty.ee10:jetty-ee10-servlets:12.1.10')
-        testImplementation('org.eclipse.jetty.ee10:jetty-ee10-webapp:12.1.10')
+        def jettyVersion = dependencyManagement.importedProperties['jetty.version']
+        testImplementation("org.eclipse.jetty.ee10:jetty-ee10-servlet:${jettyVersion}")
+        testImplementation("org.eclipse.jetty.ee10:jetty-ee10-servlets:${jettyVersion}")
+        testImplementation("org.eclipse.jetty.ee10:jetty-ee10-webapp:${jettyVersion}")
     }
 }
 
